@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Notas y Apuntes</title>
+  <meta name="description" content="Cuaderno digital con libretas, PDF, lápiz y sincronización con Google Drive.">
+  <meta name="theme-color" content="#5b4bdb">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" aria-label="Organización">
+      <div class="sb-head">
+        <div class="brand"><img src="icons/icon.svg" alt="" width="26" height="26"><span>Notas y Apuntes</span></div>
+        <button class="icon-btn" id="btnSettings" title="Ajustes" data-icon="settings"></button>
+      </div>
+      <div class="search-wrap">
+        <span data-icon="search"></span>
+        <input id="search" type="search" placeholder="Buscar en todas las notas" autocomplete="off">
+      </div>
+      <section class="sb-block">
+        <div class="sb-title"><span>Libretas</span><button class="icon-btn sm" id="addNotebook" title="Nueva libreta" data-icon="plus"></button></div>
+        <div id="notebookList" class="list"></div>
+      </section>
+      <section class="sb-block">
+        <div class="sb-title"><span>Secciones</span><button class="icon-btn sm" id="addSection" title="Nueva sección" data-icon="plus"></button></div>
+        <div id="sectionList" class="list"></div>
+      </section>
+      <section class="sb-block grow">
+        <div class="sb-title"><span id="pagesTitle">Páginas</span><button class="icon-btn sm" id="addPage" title="Nueva página" data-icon="plus"></button></div>
+        <div id="pageList" class="list"></div>
+      </section>
+    </aside>
+    <div id="scrim"></div>
+
+    <main id="main">
+      <header id="topbar">
+        <button class="icon-btn" id="btnMenu" title="Libretas y páginas" data-icon="menu"></button>
+        <div id="crumb"></div>
+        <button id="syncBtn" class="sync-btn" title="Sincronización con Google Drive"></button>
+      </header>
+
+      <div id="toolbar" role="toolbar" aria-label="Herramientas">
+        <div class="tool-group">
+          <button class="tool" data-tool="text" title="Escribir con teclado" data-icon="type"></button>
+          <button class="tool" data-tool="pen" title="Lápiz" data-icon="pen"></button>
+          <button class="tool" data-tool="hl" title="Resaltador" data-icon="highlighter"></button>
+          <button class="tool" data-tool="eraser" title="Borrador" data-icon="eraser"></button>
+          <button class="tool" data-tool="lasso" title="Lazo: seleccionar, mover o convertir a texto" data-icon="lasso"></button>
+          <button class="tool hw" id="btnHw" title="Escritura a mano → texto" data-icon="handwriting"><span>Escribir→Texto</span></button>
+        </div>
+        <div class="tool-group" id="penOptions">
+          <div id="swatches"></div>
+          <input id="widthRange" type="range" min="1" max="12" step="0.5" title="Grosor">
+        </div>
+        <div class="tool-group">
+          <button class="tool" id="btnUndo" title="Deshacer" data-icon="undo"></button>
+          <button class="tool" id="btnRedo" title="Rehacer" data-icon="redo"></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" id="btnPdf" title="Insertar PDF" data-icon="pdf"></button>
+          <button class="tool" id="btnImage" title="Insertar imagen" data-icon="image"></button>
+          <button class="tool" id="btnBg" title="Fondo: liso / renglones / cuadrícula" data-icon="lines"></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" id="btnZoomOut" title="Alejar" data-icon="zoomOut"></button>
+          <button class="tool" id="btnZoomIn" title="Acercar" data-icon="zoomIn"></button>
+        </div>
+        <input type="file" id="filePdf" accept="application/pdf" hidden>
+        <input type="file" id="fileImage" accept="image/*" hidden>
+      </div>
+
+      <div id="textbar" role="toolbar" aria-label="Formato de texto">
+        <button data-cmd="bold" title="Negrita (Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="Cursiva (Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Subrayado (Ctrl+U)"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+        <span class="sep"></span>
+        <button data-cmd="h1" title="Título">T1</button>
+        <button data-cmd="h2" title="Subtítulo">T2</button>
+        <button data-cmd="p" title="Texto normal">¶</button>
+        <span class="sep"></span>
+        <button data-cmd="insertUnorderedList" title="Viñetas" data-icon="list"></button>
+        <button data-cmd="insertOrderedList" title="Numeración" data-icon="listOrdered"></button>
+        <button data-cmd="todo" title="Casilla de tarea" data-icon="check"></button>
+        <span class="sep"></span>
+        <button data-cmd="mark" title="Resaltar texto"><span class="mark-sample">ab</span></button>
+        <button data-cmd="red" title="Texto rojo"><span style="color:#dc2626;font-weight:700">A</span></button>
+        <button data-cmd="blue" title="Texto azul"><span style="color:#2563eb;font-weight:700">A</span></button>
+        <button data-cmd="removeFormat" title="Quitar formato" data-icon="clear"></button>
+      </div>
+
+      <div id="scroller">
+        <div id="sizer">
+          <article id="page">
+            <input id="pageTitle" placeholder="Título de la página" autocomplete="off">
+            <div id="pageDate"></div>
+            <div id="editor" contenteditable="true" spellcheck="true" data-placeholder="Escribe aquí, o elige el lápiz para escribir a mano…"></div>
+            <div id="selBox" hidden></div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Panel de escritura a mano → texto (estilo Nebo) -->
+  <div id="hwPad" hidden>
+    <div class="hw-top">
+      <div id="hwCands" class="hw-cands"><span class="hw-hint">Escribe con el lápiz sobre las líneas. El texto se inserta donde está el cursor.</span></div>
+      <button class="icon-btn" id="hwClose" title="Cerrar" data-icon="close"></button>
+    </div>
+    <div class="hw-area"><canvas id="hwCanvas"></canvas></div>
+    <div class="hw-actions">
+      <label class="switch"><input type="checkbox" id="hwAuto"><span>Insertar automático</span></label>
+      <span class="grow"></span>
+      <button id="hwClear" title="Borrar lo escrito en el panel">Limpiar</button>
+      <button id="hwBack" title="Borrar el último carácter del texto" data-icon="backspace"></button>
+      <button id="hwSpace" title="Espacio">Espacio</button>
+      <button id="hwEnter" title="Nueva línea" data-icon="enter"></button>
+      <button id="hwInsert" class="primary" title="Insertar">Insertar</button>
+    </div>
+  </div>
+
+  <!-- Barra de acciones del lazo -->
+  <div id="lassoBar" hidden>
+    <button id="lassoText" class="primary" data-icon="textConvert"><span>Convertir a texto</span></button>
+    <button id="lassoColor" title="Aplicar color actual"><span class="dot" id="lassoColorDot"></span><span>Color</span></button>
+    <button id="lassoDelete" data-icon="trash"><span>Borrar</span></button>
+    <button id="lassoCancel" data-icon="close" title="Quitar selección"></button>
+  </div>
+
+  <div id="ctxMenu" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="settingsDlg">
+    <form method="dialog" id="settingsForm">
+      <h2>Ajustes</h2>
+      <section>
+        <h3>Google Drive</h3>
+        <p class="muted">Tus notas se guardan en este dispositivo y se copian a una carpeta <b>“Notas y Apuntes”</b> de tu Google Drive para tenerlas en el PC, el móvil y la tablet.</p>
+        <label>Client ID de Google
+          <input id="setClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="muted small">Se crea gratis una sola vez. Instrucciones en el archivo LEEME.md.</p>
+        <div class="row-btns">
+          <button type="button" id="setConnect" class="primary">Conectar con Google Drive</button>
+          <button type="button" id="setSyncNow">Sincronizar ahora</button>
+          <button type="button" id="setDisconnect">Desconectar</button>
+        </div>
+        <p id="setDriveInfo" class="muted small"></p>
+      </section>
+      <section>
+        <h3>Lápiz y escritura</h3>
+        <label>Uso del dedo cuando hay lápiz
+          <select id="setPenOnly">
+            <option value="auto">Automático: al detectar el lápiz, el dedo desplaza</option>
+            <option value="on">Siempre: sólo el lápiz dibuja</option>
+            <option value="off">Nunca: el dedo también dibuja</option>
+          </select>
+        </label>
+        <label>Idioma del reconocimiento de escritura
+          <select id="setLang">
+            <option value="es">Español</option>
+            <option value="en">Inglés</option>
+            <option value="pt">Portugués</option>
+            <option value="fr">Francés</option>
+            <option value="it">Italiano</option>
+            <option value="de">Alemán</option>
+          </select>
+        </label>
+        <p class="muted small">La conversión de escritura a texto usa el reconocimiento de Google y necesita internet. Los trazos a mano funcionan siempre sin conexión.</p>
+      </section>
+      <div class="dlg-foot">
+        <button value="close" class="primary">Listo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
