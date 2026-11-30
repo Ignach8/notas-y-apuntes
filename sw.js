@@ -1,5 +1,5 @@
 // Service worker: permite abrir la app sin conexión.
-const CACHE = 'nya-v1';
+const CACHE = 'nya-v2';
 const SHELL = [
   './', 'index.html', 'config.js', 'manifest.webmanifest',
   'css/app.css',
